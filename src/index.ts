@@ -100,6 +100,9 @@ export class Metafetch {
 	 * @private
 	 */
 	private async _getPuppeteer() {
+		// tsx wraps dynamic import() in interop code whose fallback callback never runs,
+		// which c8 reports as an uncovered branch. tsc emits a plain import().
+		/* c8 ignore next */
 		return import('puppeteer');
 	}
 

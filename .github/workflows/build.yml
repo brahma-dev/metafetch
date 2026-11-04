@@ -21,7 +21,7 @@ jobs:
       runs-on: ubuntu-latest
       strategy:
          matrix:
-            node-version: [18.x, 20.x, 22.x, 24.x, 25.x]
+            node-version: [22.x, 24.x, 26.x]
             linkedom-version: [0.13, 0.14, 0.15, 0.16, 0.18]
 
       steps:
@@ -36,6 +36,8 @@ jobs:
 
          - name: Install Puppeteer Dependencies
            run: |
+              # The runner's preinstalled Microsoft apt repo intermittently 403s; we need nothing from it.
+              sudo grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null | xargs -r sudo rm -f
               sudo apt-get update
               sudo apt-get install -y \
                 libx11-6 libxcomposite1 libxcursor1 libxdamage1 libxext6 \
@@ -47,32 +49,35 @@ jobs:
          - name: Install dependencies
            run: npm install
 
-         - name: Install specific linkedom version
-           run: npm install linkedom@${{ matrix.linkedom-version }}
-
+         # Build against the lockfile's linkedom (what gets published), then swap in
+         # the matrix version to check runtime compatibility. linkedom 0.13 has no
+         # "types" in its exports map, so it can't be type-checked under NodeNext.
          - name: Run build
            run: npm run build
+
+         - name: Install specific linkedom version
+           run: npm install linkedom@${{ matrix.linkedom-version }}
 
          - name: Run tests
            run: npm run test:ci
 
          - name: Generate and upload coverage report
-           if: matrix.node-version == '24.x' && matrix.linkedom-version == '0.18' # Only run coverage on the latest LTS version
+           if: matrix.node-version == '26.x' && matrix.linkedom-version == '0.18' # Only run coverage on the latest LTS version
            run: npm run coverage
 
          - name: Upload coverage to Coveralls
-           if: matrix.node-version == '24.x' && matrix.linkedom-version == '0.18'
+           if: matrix.node-version == '26.x' && matrix.linkedom-version == '0.18'
            uses: coverallsapp/github-action@v2
            with:
               github-token: ${{ secrets.GITHUB_TOKEN }}
 
          - name: Upload coverage to Codecov
-           if: matrix.node-version == '24.x' && matrix.linkedom-version == '0.18'
+           if: matrix.node-version == '26.x' && matrix.linkedom-version == '0.18'
            uses: codecov/codecov-action@v4
            with:
               token: ${{ secrets.CODECOV_TOKEN }}
          - name: Upload test results to Codecov
-           if: ${{ matrix.node-version == '24.x' && matrix.linkedom-version == '0.18' && !cancelled() }}
+           if: ${{ matrix.node-version == '26.x' && matrix.linkedom-version == '0.18' && !cancelled() }}
            uses: codecov/test-results-action@v1
            with:
               token: ${{ secrets.CODECOV_TOKEN }}
@@ -99,6 +104,8 @@ jobs:
 
          - name: Install Puppeteer Dependencies
            run: |
+              # The runner's preinstalled Microsoft apt repo intermittently 403s; we need nothing from it.
+              sudo grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null | xargs -r sudo rm -f
               sudo apt-get update
               sudo apt-get install -y \
                 libx11-6 libxcomposite1 libxcursor1 libxdamage1 libxext6 \
