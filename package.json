@@ -1,7 +1,7 @@
 {
   "name": "metafetch",
   "description": "Metafetch fetches a given URL's title, description, images, links etc.",
-  "version": "7.0.0",
+  "version": "7.0.1",
   "bin": {
     "metafetch": "dist/cli.js"
   },
@@ -73,5 +73,9 @@
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/brahma-dev/metafetch/issues"
+  },
+  "overrides": {
+    "glob": "^14.0.3",
+    "minimatch": "^11.0.4"
   }
 }
